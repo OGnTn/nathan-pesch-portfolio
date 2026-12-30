@@ -1,6 +1,6 @@
 {
   "name": "Nathan Pesch",
-  "bio": "## Engineer, gamedev, music producer.\n\nMadly in love with computing and creating since I was 12 years old. \n\nStudied a Bachelor's in Computer Science and Master's in Engineering at the Free university of Brussels, working at McKinsey & Company as a consultant/analyst.\n\nBorn 13th of July 2000.",
+  "bio": "Engineer, game developer, music producer.\n\nMadly in love with computing and creating since I was 12 years old.\n\nStudied a Bachelor's in Computer Science and Master's in Engineering at the Free University of Brussels. Working at McKinsey & Company as a consultant/analyst.\n\nBorn 13th of July 2000.",
   "email": "nathan.pesch@telenet.be",
   "github": "https://github.com/OGnTn",
   "linkedin": "https://www.linkedin.com/in/nathan-pesch/",
@@ -9,7 +9,7 @@
     {
       "id": "55014512-a0f3-462d-b58f-38c36e346450",
       "title": "Once Upon a Globe",
-      "description": "Cozy 3D adventure game about the fear of change, currently in development. After wishing that nothing would ever change, you wake up in a ruined village surrounded by snow globes, each with a storybook world inside.\n- Eight snow globe worlds to explore and fight through, each with its own levels, creatures and look.\n- A village to restore together with the people you meet, who have their own homes, daily routines and stories.\n- Eight jobs to level up, from farming, fishing and cooking to woodworking, music and archeology.\n- Custom toon shaders for the characters, grass, water and glass, and a full character creator.",
+      "description": "Cozy 3D adventure game about the fear of change, currently in development. After wishing that nothing would ever change, you wake up in a ruined village surrounded by snow globes, each with a storybook world inside.\n- Eight snow globe worlds to explore and fight through, each with its own levels, creatures and look.\n- A village to restore together with the people you meet, who have their own homes, daily routines and stories.\n- Eight jobs to level up, from farming, fishing and cooking to woodworking, music and archaeology.\n- Custom toon shaders for the characters, grass, water and glass, and a full character creator.",
       "images": [
         "./uploads/once_upon_a_globe_1.jpg",
         "./uploads/once_upon_a_globe_2.jpg",
@@ -25,7 +25,7 @@
       ],
       "tags": [
         "Godot",
-        "gdscript",
+        "GDScript",
         "Shaders",
         "Python",
         "Blender"
@@ -50,7 +50,7 @@
       ],
       "tags": [
         "Godot",
-        "gdscript",
+        "GDScript",
         "Shaders",
         "Python",
         "Blender",
@@ -69,14 +69,14 @@
       ],
       "tags": [
         "Godot",
-        "gdscript",
+        "GDScript",
         "C++"
       ]
     },
     {
       "id": "2",
-      "title": "Master's thesis: Performing Standardized Fall Risk Tests using Virtual Reality",
-      "description": "Virtual Reality application for fall risk detection in realistic, unfamiliar environments. State of the art motion event detection algorithm based on internal HMD sensor data, no external measuring units.\n- Consulted with clinical professionals to conduct needs analysis, define clinical requirements, and translate them into a technical product roadmap for a realistic VR balance testing application.\n- Led a team of physiotherapists to perform lab testing with volunteers. \n- Managed full project lifecycle from concept to deployment, incorporating iterative user feedback to ensure the final VR application met critical medical standards and was user-friendly for non-technical experts. \n- Successfully deployed the application in clinical settings, providing an automated & standardized solution to a previously manual medical assessment process.",
+      "title": "Master's Thesis: Standardized Fall Risk Tests in Virtual Reality",
+      "description": "Virtual reality application for fall risk assessment in realistic, unfamiliar environments, driven by a motion event detection algorithm using only the headset's internal sensors with no external trackers.\n- Worked with clinical professionals to define medical requirements and design realistic balance test scenarios.\n- Ran lab validation sessions with volunteers alongside a team of physiotherapists.\n- Built and iterated on the application with clinicians so non-technical staff could run assessments reliably.\n- Deployed in clinical settings to automate and standardize a previously manual balance test.",
       "images": [
         "./uploads/master_s_thesis_performing_sta_2_1_1784906839540.jpg",
         "./uploads/master_s_thesis_performing_sta_2_2_1784906839541.jpg",
@@ -85,9 +85,9 @@
       ],
       "tags": [
         "Godot",
-        "gdscript",
-        "java",
-        "maven",
+        "GDScript",
+        "Java",
+        "Maven",
         "C++",
         "Python"
       ]
@@ -95,7 +95,7 @@
     {
       "id": "f2695f5b-def7-45ac-8616-8d48ce14a230",
       "title": "ROMDEX",
-      "description": "Mobile application to manage pokemon across emulators and roms. Includes saving, trading, achievements, and a global pokedex",
+      "description": "Mobile application to manage Pokémon across emulators and ROMs, with saving, trading, achievements, and a global Pokédex.",
       "images": [
         "./uploads/romdex_3_1_1784906839544.jpg",
         "./uploads/romdex_3_2_1784906839545.jpg",
@@ -103,15 +103,15 @@
       ],
       "tags": [
         "React",
-        "react-native",
-        "java",
-        "expo"
+        "React Native",
+        "Java",
+        "Expo"
       ]
     },
     {
       "id": "d178c35c-b3d6-401b-ab7b-235cab5b7599",
       "title": "Hallow Halls",
-      "description": "Endless 2D halloween themed procedurally generated platformer with diverse enemy AI and dynamically  scaling difficulty",
+      "description": "Endless 2D Halloween-themed procedurally generated platformer with varied enemy AI and dynamically scaling difficulty.",
       "images": [
         "./uploads/hallow_halls_4_1_1784906839547.png",
         "./uploads/hallow_halls_4_2_1784906839548.png"
@@ -119,44 +119,44 @@
       "tags": [
         "Unity",
         "C#",
-        "html",
-        "css"
+        "HTML",
+        "CSS"
       ]
     },
     {
       "id": "68ee0c25-f0aa-4c55-bbc5-4e34da719a4b",
-      "title": "City cost visualizer",
-      "description": "Intuitive financial web tool that visualizes complex cost-of-living data on\nan interactive 3D globe.\n- Led a team of 4 students to perform data analysis. \n- The app serves as a powerful data-driven educational and sales tool, enabling users to make more informed financial and geographical decisions.",
+      "title": "City Cost Visualizer",
+      "description": "Web tool that maps cost-of-living data onto an interactive 3D globe.\n- Led a team of 4 students on data analysis and visualization.\n- Built as an interactive educational and sales tool for comparing locations and costs.",
       "images": [
         "./uploads/city_cost_visualizer_5_1_1784906839549.png",
         "./uploads/city_cost_visualizer_5_2_1784906839554.png"
       ],
       "tags": [
-        "godot",
-        "gdscript",
-        "python",
-        "html",
-        "css"
+        "Godot",
+        "GDScript",
+        "Python",
+        "HTML",
+        "CSS"
       ]
     },
     {
       "id": "93e5dec3-bc4e-4f27-9db8-c0f141247ea1",
       "title": "Grids",
-      "description": "Wave based retro shooter game with top down view for mobile devices, with Google Play integration.",
+      "description": "Top-down wave-based retro shooter for mobile devices, with Google Play integration.",
       "images": [
         "./uploads/grids_6_1_1784906839560.jpg"
       ],
       "tags": [
         "Unity",
-        "java",
-        "maven",
-        "C#"
+        "C#",
+        "Java",
+        "Maven"
       ]
     },
     {
       "id": "4b7b2d70-b6d4-4008-bcf2-8959a9f4fdaf",
       "title": "Tumbletrunk",
-      "description": "Classic 3D physics platformer prototype",
+      "description": "3D physics platformer prototype.",
       "images": [
         "./uploads/tumbletrunk_7_1_1784906839561.png",
         "./uploads/tumbletrunk_7_2_1784906839567.png",
@@ -164,7 +164,7 @@
       ],
       "tags": [
         "Godot",
-        "gdscript",
+        "GDScript",
         "C++"
       ]
     }

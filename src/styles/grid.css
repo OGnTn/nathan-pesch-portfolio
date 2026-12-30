@@ -1,0 +1,86 @@
+/* Everything sits in one 75rem measure of twelve columns. Colour runs to the
+   edges of the window; words and pictures never do. */
+
+:root {
+  --measure: 75rem;
+  --margin: clamp(1.125rem, 4vw, 3rem);
+  --gutter: clamp(1rem, 2.2vw, 1.75rem);
+  --bar: 3rem;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gutter);
+  padding: clamp(2.5rem, 5vw, 4rem) max(var(--margin), calc((100% - var(--measure)) / 2));
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.sheet > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+[id] {
+  scroll-margin-top: var(--bar);
+}
+
+/* Pictures */
+
+.picture {
+  margin: 0;
+}
+
+.picture button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.picture img,
+.picture video {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* Running text */
+
+.story p + p {
+  margin-top: 0.7em;
+}
+
+.issue ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.issue li {
+  break-inside: avoid;
+  text-wrap: pretty;
+}
+
+.credits {
+  font-size: var(--caption);
+  line-height: 1.45;
+}
+
+.credits button {
+  margin-top: 0.35em;
+  padding-block: 0.25em;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.credits button:hover {
+  text-decoration-thickness: 0.14em;
+}

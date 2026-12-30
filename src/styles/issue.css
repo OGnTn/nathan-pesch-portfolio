@@ -1,0 +1,539 @@
+/* Page by page, in reading order. Colours are sampled from the screenshots
+   on the page they colour. */
+
+.issue {
+  --ink: #1b1f4b;
+  --paper: #ffffff;
+}
+
+/* Bar --------------------------------------------------------------------- */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.4vw, 1.75rem);
+  height: var(--bar);
+  padding-inline: max(var(--margin), calc((100% - var(--measure)) / 2));
+  background: #ffffff;
+  color: var(--ink);
+  font-size: var(--caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.issue .bar a {
+  line-height: var(--bar);
+  text-decoration: none;
+}
+
+.issue .bar a:hover {
+  text-decoration: underline;
+}
+
+.bar a:first-child {
+  margin-right: auto;
+}
+
+/* Masthead ---------------------------------------------------------------- */
+
+.masthead {
+  padding-block: clamp(0.75rem, 2vw, 1.5rem) 0;
+  row-gap: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+/* Sized from the measure, so the name runs exactly from margin to margin. */
+.masthead .big {
+  --fit: min(100vw - 2 * var(--margin), var(--measure));
+  margin-left: -0.02em;
+  font-size: calc(var(--fit) * 0.199);
+  white-space: nowrap;
+}
+
+.masthead .about {
+  grid-column: 1 / 6;
+}
+
+.masthead .about .medium {
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.contents {
+  grid-column: 7 / 13;
+  display: grid;
+  gap: 1rem;
+}
+
+.issue .contents a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.1rem;
+  text-decoration: none;
+}
+
+.contents strong {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-stretch: 52%;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+
+.contents a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
+}
+
+.contents span {
+  font-size: var(--caption);
+  line-height: 1.3;
+  text-align: right;
+}
+
+.contents ul:nth-child(1) strong {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+}
+
+.contents ul:nth-child(2) strong {
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+}
+
+.contents ul:nth-child(3) strong {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-stretch: 65%;
+}
+
+/* The globes stand on the top edge of their own page. */
+.globes {
+  display: flex;
+  justify-content: space-between;
+}
+
+.globes img {
+  width: 10.6%;
+  height: auto;
+}
+
+/* Features ---------------------------------------------------------------- */
+
+.feature {
+  row-gap: clamp(1.75rem, 3vw, 2.5rem);
+  align-items: start;
+}
+
+.feature .words {
+  grid-column: 1 / 6;
+}
+
+.feature .pictures {
+  grid-column: 6 / 13;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.feature .lead {
+  grid-column: 1 / -1;
+}
+
+.feature .big {
+  font-size: clamp(3.25rem, 6.6vw, 5.75rem);
+  text-wrap: balance;
+}
+
+.feature .standfirst {
+  margin-block: 1.25rem 1.1rem;
+}
+
+.feature .points ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem var(--gutter);
+}
+
+.globe {
+  --paper: #f7cb45;
+  --ink: #3b1830;
+}
+
+.cosmic {
+  --paper: #cbb2ff;
+  --ink: #150b33;
+}
+
+/* Cosmic turns the page round: pictures first. */
+.cosmic .pictures {
+  grid-column: 1 / 8;
+  grid-row: 1;
+}
+
+.cosmic .words {
+  grid-column: 8 / 13;
+}
+
+.cosmic .big {
+  font-stretch: 88%;
+  font-weight: 750;
+  font-size: clamp(2.75rem, 5.1vw, 4.375rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+.cosmic .points ul {
+  display: block;
+  columns: 3;
+  column-gap: var(--gutter);
+}
+
+.cosmic .points li {
+  padding-bottom: 0.9rem;
+}
+
+.cosmic .points {
+  margin-bottom: -0.9rem;
+}
+
+.thesis {
+  --paper: #dfe2dc;
+  --ink: #22261f;
+}
+
+.thesis .big {
+  font-weight: 450;
+  font-stretch: 62%;
+  font-size: clamp(2.25rem, 3.9vw, 3.25rem);
+  line-height: 1;
+}
+
+/* Column widths follow the two picture shapes, so both end at the same height. */
+.thesis .pictures {
+  grid-template-columns: 1.4953fr 0.7013fr;
+}
+
+/* Adventurelands and ROMDEX ----------------------------------------------- */
+
+.spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.half {
+  --edge: max(var(--margin), calc((100vw - var(--measure)) / 2));
+  display: flex;
+  flex-direction: column;
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3.5rem) 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.half:first-child {
+  padding-left: var(--edge);
+}
+
+.half:last-child {
+  padding-right: var(--edge);
+}
+
+.half .big {
+  font-size: clamp(3rem, 5.6vw, 4.75rem);
+}
+
+.half .standfirst {
+  margin-block: 1rem;
+}
+
+.half .phones {
+  display: grid;
+  grid-template-columns: 5fr 4fr 3fr;
+  align-items: end;
+  gap: 0.875rem;
+  max-width: 31rem;
+  margin-top: auto;
+  padding-top: 1.75rem;
+}
+
+.adventure {
+  --paper: #cfe05b;
+  --ink: #1f2a4d;
+}
+
+.romdex {
+  --paper: #dc0a2d;
+  --ink: #ffffff;
+}
+
+.romdex .big {
+  font-stretch: 130%;
+  font-weight: 900;
+  font-size: clamp(2.4rem, 4.55vw, 3.875rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+/* Smaller projects -------------------------------------------------------- */
+
+.shorts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 2.5rem;
+}
+
+.shorts > * {
+  grid-column: auto;
+}
+
+.shorts h2 {
+  margin: 0.7rem 0 0.35rem;
+  font-family: var(--serif);
+  font-weight: 800;
+  font-stretch: 52%;
+  font-size: 1.875rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.shorts .story {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.shorts .story ul {
+  margin-top: 0.5em;
+}
+
+.shorts .story li + li {
+  margin-top: 0.35em;
+}
+
+.shorts .credits {
+  margin-top: 0.7rem;
+}
+
+/* Back page --------------------------------------------------------------- */
+
+.back {
+  --paper: #1b1f4b;
+  --ink: #ffffff;
+  row-gap: 0.75rem;
+}
+
+.issue .back .big {
+  justify-self: start;
+  /* The address is just under 9.7em long, so it always fits one line. */
+  font-size: min(5rem, calc((100vw - 2 * var(--margin)) / 9.7));
+  line-height: 1.1;
+  text-decoration-thickness: 0.035em;
+  text-underline-offset: 0.12em;
+}
+
+.back nav {
+  display: flex;
+  gap: 1.5rem;
+  font-weight: 600;
+}
+
+/* Picture viewer ---------------------------------------------------------- */
+
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--margin);
+  border: 0;
+  background: #0a0b14;
+  color: #fff;
+  font-family: var(--sans);
+  font-size: var(--small);
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1rem;
+}
+
+.viewer .plate {
+  width: 100%;
+  height: 100%;
+  /* Never larger than the file itself. */
+  object-fit: scale-down;
+}
+
+.viewer footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.5rem;
+}
+
+.viewer footer p {
+  margin-right: auto;
+}
+
+.viewer button {
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  padding-block: 0.4rem;
+}
+
+.viewer :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Smaller windows --------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+  .contents strong {
+    white-space: nowrap;
+  }
+
+  .contents ul:nth-child(1) a {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+
+  .shorts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feature .points ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cosmic .points ul {
+    columns: 2;
+  }
+}
+
+@media (max-width: 760px) {
+  .bar a:nth-child(4),
+  .bar a:nth-child(5) {
+    display: none;
+  }
+
+  .masthead .about,
+  .contents,
+  .feature .words,
+  .feature .pictures {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .cosmic .words {
+    order: -1;
+  }
+
+  /* Finger-sized targets. */
+  .issue .contents a {
+    align-items: center;
+    min-height: 2.75rem;
+    padding-block: 0.3rem;
+  }
+
+  .contents {
+    gap: 0.75rem;
+  }
+
+  .credits button,
+  .back nav a {
+    min-height: 2.75rem;
+    padding-block: 0.6rem;
+  }
+
+  .viewer footer p {
+    width: 100%;
+  }
+
+  .viewer button {
+    min-height: 2.75rem;
+  }
+
+  .viewer button:last-child {
+    margin-left: auto;
+  }
+
+  .viewer {
+    padding-bottom: max(var(--margin), env(safe-area-inset-bottom));
+  }
+
+  .globes {
+    justify-content: space-around;
+  }
+
+  .globes img {
+    width: 21%;
+  }
+
+  .globes img:nth-child(n + 5) {
+    display: none;
+  }
+
+  .feature .points ul {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .cosmic .points ul {
+    columns: 1;
+  }
+
+  .spread {
+    grid-template-columns: 1fr;
+  }
+
+  .half,
+  .half:first-child,
+  .half:last-child {
+    padding-inline: var(--margin);
+  }
+}
+
+@media (max-width: 480px) {
+  .shorts {
+    grid-template-columns: 1fr;
+    row-gap: 1.75rem;
+  }
+
+  .shorts article {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    column-gap: 1rem;
+  }
+
+  .shorts article > * {
+    grid-column: 2;
+  }
+
+  .shorts article > .picture {
+    grid-column: 1;
+    grid-row: 1 / 5;
+  }
+
+  .shorts .picture img {
+    aspect-ratio: 1 !important;
+  }
+
+  .shorts h2 {
+    margin-top: 0;
+    font-size: 1.625rem;
+  }
+}
+
+@media print {
+  .bar,
+  .viewer {
+    display: none;
+  }
+}

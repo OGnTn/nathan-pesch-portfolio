@@ -1,0 +1,76 @@
+/* Two families.
+   Roboto Serif sets headlines and standfirsts. Its width axis runs 50 to 150,
+   so every feature gets its own cut of the same typeface.
+   Schibsted Grotesk sets everything you read at length. */
+
+@font-face {
+  font-family: 'Roboto Serif Display';
+  src: url('../assets/fonts/roboto-serif.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url('../assets/fonts/schibsted-grotesk.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  --serif: 'Roboto Serif Display', 'Rockwell Condensed', Georgia, serif;
+  --sans: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Three sizes for reading. Headlines are sized where they are used. */
+  --medium: clamp(1.3125rem, 1.2rem + 0.45vw, 1.5625rem);
+  --small: 1.0625rem;
+  --caption: 0.9375rem;
+}
+
+.issue {
+  font-family: var(--sans);
+  font-size: var(--small);
+  line-height: 1.55;
+  color: var(--ink);
+  font-synthesis: none;
+}
+
+.big {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-stretch: 50%;
+  line-height: 0.88;
+  letter-spacing: -0.018em;
+  margin: 0;
+}
+
+.medium {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-stretch: 78%;
+  font-size: var(--medium);
+  line-height: 1.28;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+
+.issue a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
+.issue a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+.issue :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.issue ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}

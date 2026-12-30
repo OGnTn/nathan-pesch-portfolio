@@ -1,413 +1,186 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { defaultPortfolioData, PortfolioData } from './types';
-import Dashboard from './components/Dashboard';
 import Portfolio from './components/Portfolio';
 import { generateStaticHTML, downloadFile } from './utils';
-import { Moon, Sun, Monitor, PenSquare, Download, FileText } from 'lucide-react';
-import { cn } from './utils';
-import { auth, db, provider } from './firebase';
-import { signInWithPopup, signOut, onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc, setDoc, onSnapshot, writeBatch } from 'firebase/firestore';
-import { get, set } from 'idb-keyval';
+import { set } from 'idb-keyval';
 
-const hashString = (str: string) => {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash |= 0; 
-  }
-  return Math.abs(hash).toString(36);
-};
+const Dashboard = lazy(() => import('./components/Dashboard'));
+
+function isLocalDevServer(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (import.meta.env.DEV) return true;
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1';
+}
 
 export default function App() {
   const [data, setData] = useState<PortfolioData>(defaultPortfolioData);
   const [isEditMode, setIsEditMode] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [isStaticHost, setIsStaticHost] = useState(false);
-  const uploadedMediaRef = useRef<Set<string>>(new Set());
-  
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return document.documentElement.classList.contains('dark') || 
-        window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const [isStaticHost, setIsStaticHost] = useState(() => !isLocalDevServer());
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (data?.name) {
+      document.title = `${data.name}, engineer and game developer`;
     }
-    return false;
-  });
+  }, [data?.name]);
 
-  // Handle Auth State
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    }, (error) => {
-      console.error("Auth state error:", error);
-    });
-    return () => unsubscribe();
-  }, []);
+    let cancelled = false;
 
-  // Handle Data Sync
-  useEffect(() => {
-    const fetchData = async () => {
-      let loadedData = null;
-      let isStatic = true;
-
-      try {
-        const response = await fetch('/api/data');
-        const contentType = response.headers.get("content-type");
-        
-        // If the server returns JSON (even a 404 error JSON), it's our Express backend
-        if (contentType && contentType.includes("application/json")) {
-          isStatic = false;
-          if (response.ok) {
-            loadedData = await response.json();
-          }
-        } else {
-          // It's a static host (like GitHub Pages) returning HTML for a 404
-          isStatic = true;
-          const staticResponse = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-cache' });
-          if (staticResponse.ok) {
-            const staticContentType = staticResponse.headers.get("content-type");
-            if (staticContentType && staticContentType.includes("application/json")) {
-              loadedData = await staticResponse.json();
-            }
-          }
-        }
-      } catch (err) {
-        console.log("Network error checking API, assuming static host.");
-        isStatic = true;
-      }
-
-      setIsStaticHost(isStatic);
-
-      if (loadedData && !loadedData.error) {
-        setData(loadedData);
-        setLoading(false);
+    const loadLocalData = async () => {
+      if (!isLocalDevServer()) {
+        setIsStaticHost(true);
         return;
       }
 
-      // Fallback to Firebase
       try {
-        const docRef = doc(db, 'portfolios', 'main');
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const firestoreData = docSnap.data();
-          let parsedData: any = firestoreData;
-          if (firestoreData.isChunked) {
-            try {
-              const chunkCount = firestoreData.chunkCount;
-              let fullString = '';
-              for (let i = 0; i < chunkCount; i++) {
-                const chunkSnap = await getDoc(doc(db, 'portfolios', 'main', 'chunks', i.toString()));
-                if (chunkSnap.exists()) {
-                  fullString += chunkSnap.data().data;
-                }
-              }
-              if (fullString) {
-                parsedData = JSON.parse(fullString);
-              }
-            } catch (e) {
-              console.error("Error loading chunks", e);
+        const response = await fetch('/api/data');
+        const contentType = response.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          if (!cancelled) setIsStaticHost(false);
+          if (response.ok) {
+            const json = await response.json();
+            if (!cancelled && json && !json.error) {
+              setData(json);
             }
           }
-          
-          if (parsedData.projects) {
-            for (const p of parsedData.projects) {
-              if (p.images) {
-                for (let i = 0; i < p.images.length; i++) {
-                  if (typeof p.images[i] === 'string' && p.images[i].startsWith('media-ref:')) {
-                    const mediaId = p.images[i].substring('media-ref:'.length);
-                    try {
-                      const mediaDoc = await getDoc(doc(db, 'portfolios', 'main', 'media', mediaId));
-                      if (mediaDoc.exists()) {
-                        const mediaData = mediaDoc.data();
-                        let resolvedStr = mediaData.data;
-                        if (mediaData.isChunked) {
-                          resolvedStr = '';
-                          for (let c = 0; c < mediaData.chunkCount; c++) {
-                            const cDoc = await getDoc(doc(db, 'portfolios', 'main', 'media', `${mediaId}_chunk_${c}`));
-                            if (cDoc.exists()) {
-                               resolvedStr += cDoc.data().data;
-                            }
-                          }
-                        }
-                        if (resolvedStr) {
-                           p.images[i] = resolvedStr;
-                        }
-                      }
-                    } catch (e) {
-                      console.error("Error loading media", e);
-                    }
-                  }
-                }
-              }
-            }
-          }
-          
-          setData(parsedData as PortfolioData);
-          // Sync to local API so it can be exported
-          try {
-            await fetch('/api/data', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(parsedData),
-            });
-          } catch (e) {
-            console.error("Error syncing to local API", e);
-          }
-        } else {
-          // Migration from IndexedDB if Firestore is empty
-          try {
-            const idbData = await get('portfolio-data');
-            if (idbData) {
-              setData(idbData);
-              try {
-                await fetch('/api/data', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(idbData),
-                });
-              } catch (e) {
-                console.error("Error syncing to local API", e);
-              }
-            }
-          } catch (error) {
-            console.error(error);
-          }
+        } else if (!cancelled) {
+          setIsStaticHost(true);
         }
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      } finally {
-        setLoading(false);
+      } catch {
+        if (!cancelled) setIsStaticHost(true);
       }
     };
-    
-    fetchData();
+
+    loadLocalData();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  useEffect(() => {
+    if (isStaticHost) return;
+    let unsubscribe: (() => void) | undefined;
+
+    (async () => {
+      try {
+        const [{ onAuthStateChanged }, { auth }] = await Promise.all([
+          import('firebase/auth'),
+          import('./firebase'),
+        ]);
+        unsubscribe = onAuthStateChanged(auth, (u) => {
+          setUserEmail(u?.email ?? null);
+        });
+      } catch {
+        // Firebase optional in local dev
+      }
+    })();
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
+  }, [isStaticHost]);
+
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleUpdateData = (newData: PortfolioData | ((prev: PortfolioData) => PortfolioData)) => {
     const updatedData = typeof newData === 'function' ? newData(data) : newData;
     setData(updatedData);
-    
+
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
     }
-    
+
     saveTimeoutRef.current = setTimeout(async () => {
       try {
         await fetch('/api/data', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(updatedData),
         });
       } catch (error) {
-        console.error("Error saving data to local API", error);
+        console.error('Error saving data to local API', error);
       }
-      
-      // Also save locally as a backup for users who are not running the dev server
       set('portfolio-data', updatedData);
-    }, 1500); // Debounce save
+    }, 800);
   };
 
-  const handleLogin = async () => {
+  const handleFirebaseAuth = async () => {
     try {
-      await signInWithPopup(auth, provider);
+      const [{ signInWithPopup, signOut }, { auth, provider }] = await Promise.all([
+        import('firebase/auth'),
+        import('./firebase'),
+      ]);
+      if (userEmail) {
+        await signOut(auth);
+      } else {
+        await signInWithPopup(auth, provider);
+      }
     } catch (error) {
       console.error(error);
     }
   };
-
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
-
-  useEffect(() => {
-    if (data?.name) {
-      document.title = `${data.name} - Portfolio`;
-    }
-  }, [data?.name]);
 
   const handleExportHTML = () => {
     const htmlString = generateStaticHTML(data);
-    downloadFile(`${data.name.replace(/\\s+/g, '_').toLowerCase()}_portfolio.html`, htmlString, 'text/html');
+    downloadFile(`${data.name.replace(/\s+/g, '_').toLowerCase()}_portfolio.html`, htmlString, 'text/html');
   };
 
   const handleExportJSON = () => {
-    const jsonString = JSON.stringify(data, null, 2);
-    downloadFile(`data.json`, jsonString, 'application/json');
+    downloadFile('data.json', JSON.stringify(data, null, 2), 'application/json');
   };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    
+
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
         const importedData = JSON.parse(event.target?.result as string);
         if (importedData && typeof importedData === 'object') {
           handleUpdateData(importedData as PortfolioData);
-          alert("Imported successfully!");
+          alert('Imported successfully.');
         }
-      } catch (error) {
-        alert("Failed to parse JSON file");
+      } catch {
+        alert('Failed to parse JSON file.');
       }
     };
     reader.readAsText(file);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
-
-  if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
-  }
-
   return (
-    <div className="min-h-screen font-sans transition-colors duration-200 bg-[#F5F5F3] text-[#1A1A1A] dark:bg-[#1A1A1A] dark:text-[#F5F5F3]">
-      {/* Navigation / Toolbar - Hidden when printing */}
-      <nav className="sticky top-0 z-50 bg-[#F5F5F3] dark:bg-[#1A1A1A] border-b border-[#1A1A1A] dark:border-[#F5F5F3] print:hidden">
-        <div className="max-w-7xl mx-auto px-6 h-10 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+    <>
+      {isEditMode && !isStaticHost ? (
+        <Suspense fallback={<p className="p-8">Loading editor…</p>}>
+          <div className="editor pb-16">
+            <Dashboard data={data} setData={handleUpdateData} />
           </div>
+        </Suspense>
+      ) : (
+        <Portfolio data={data} />
+      )}
 
-          <div className="flex items-center gap-6">
-            {!isStaticHost && (
-              <>
-                {/* View Toggle */}
-                <div className="flex p-0.5 border border-[#1A1A1A] dark:border-[#F5F5F3]">
-                  <button
-                    onClick={() => setIsEditMode(false)}
-                    className={cn(
-                      "px-4 py-1 text-[10px] uppercase tracking-[1px] font-bold transition-all",
-                      !isEditMode ? "bg-[#1A1A1A] text-[#F5F5F3] dark:bg-[#F5F5F3] dark:text-[#1A1A1A]" : "bg-transparent hover:opacity-70"
-                    )}
-                  >
-                    View
-                  </button>
-                  <button
-                    onClick={() => setIsEditMode(true)}
-                    className={cn(
-                      "px-4 py-1 text-[10px] uppercase tracking-[1px] font-bold transition-all",
-                      isEditMode ? "bg-[#1A1A1A] text-[#F5F5F3] dark:bg-[#F5F5F3] dark:text-[#1A1A1A]" : "bg-transparent hover:opacity-70"
-                    )}
-                  >
-                    Edit
-                  </button>
-                </div>
-
-                <div className="h-4 w-px bg-[#1A1A1A] dark:bg-[#F5F5F3] hidden sm:block"></div>
-              </>
-            )}
-
-            {/* Actions */}
-            <div className="flex items-center gap-4">
-              {!isStaticHost && (
-                <>
-                  <button 
-                    onClick={() => fileInputRef.current?.click()}
-                    title="Import JSON"
-                    className="text-[10px] uppercase tracking-[1px] font-bold hover:underline"
-                  >
-                    IMPORT JSON
-                  </button>
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleImportJSON}
-                    accept=".json"
-                    className="hidden"
-                  />
-                  <button 
-                    onClick={handleExportJSON}
-                    title="Export JSON"
-                    className="text-[10px] uppercase tracking-[1px] font-bold hover:underline"
-                  >
-                    EXPORT JSON
-                  </button>
-                  <div className="h-4 w-px bg-[#1A1A1A] dark:bg-[#F5F5F3] opacity-30"></div>
-                  {user ? (
-                    <button 
-                      onClick={handleLogout}
-                      className="text-[10px] uppercase tracking-[1px] font-bold hover:underline"
-                    >
-                      LOGOUT
-                    </button>
-                  ) : (
-                    <button 
-                      onClick={handleLogin}
-                      className="text-[10px] uppercase tracking-[1px] font-bold hover:underline"
-                    >
-                      LOAD FIREBASE DATA (LOGIN)
-                    </button>
-                  )}
-                  <button 
-                    onClick={handleExportHTML}
-                    title="Download HTML"
-                    className="text-[10px] uppercase tracking-[1px] font-bold hover:underline"
-                  >
-                    HTML
-                  </button>
-                  <button 
-                    onClick={handlePrint}
-                    title="Export as PDF"
-                    className="text-[10px] uppercase tracking-[1px] font-bold hover:underline"
-                  >
-                    PDF
-                  </button>
-                </>
-              )}
-              <button 
-                onClick={() => setDarkMode(!darkMode)}
-                title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                className="relative flex items-center w-11 h-6 px-0.5 rounded-full border border-[#1A1A1A] dark:border-[#F5F5F3] bg-[#E0E0DE] dark:bg-[#2A2A2A] transition-colors ml-2 cursor-pointer"
-              >
-                <div 
-                  className={cn(
-                    "w-5 h-5 rounded-full bg-[#1A1A1A] dark:bg-[#F5F5F3] flex items-center justify-center transition-transform duration-200 shadow-sm",
-                    darkMode ? "translate-x-5" : "translate-x-0"
-                  )}
-                >
-                  {darkMode ? (
-                    <Moon className="w-3 h-3 text-[#1A1A1A]" />
-                  ) : (
-                    <Sun className="w-3 h-3 text-[#F5F5F3]" />
-                  )}
-                </div>
-              </button>
-            </div>
-          </div>
+      {/* Only shown when running locally, never on the published site. */}
+      {!isStaticHost && (
+        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex gap-4 px-4 py-2 bg-white text-[#1b1f4b] text-[13px] font-medium shadow-lg print:hidden [&>button]:cursor-pointer [&>button:hover]:underline">
+          <button type="button" onClick={() => setIsEditMode((on) => !on)}>
+            {isEditMode ? 'View site' : 'Edit'}
+          </button>
+          <button type="button" onClick={() => fileInputRef.current?.click()}>
+            Import
+          </button>
+          <input type="file" ref={fileInputRef} onChange={handleImportJSON} accept=".json" className="hidden" />
+          <button type="button" onClick={handleExportJSON}>JSON</button>
+          <button type="button" onClick={handleExportHTML}>HTML</button>
+          <button type="button" onClick={() => window.print()}>Print</button>
+          <button type="button" onClick={handleFirebaseAuth}>{userEmail ? 'Sign out' : 'Firebase'}</button>
         </div>
-      </nav>
-
-      {/* Main Content */}
-      <div className="pb-24">
-        {isEditMode && !isStaticHost ? (
-          <Dashboard data={data} setData={handleUpdateData} />
-        ) : (
-          <Portfolio data={data} />
-        )}
-      </div>
-    </div>
+      )}
+    </>
   );
 }
