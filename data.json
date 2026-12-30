@@ -7,6 +7,57 @@
   "cv": "./nathan_pesch_cv_2026.pdf",
   "projects": [
     {
+      "id": "55014512-a0f3-462d-b58f-38c36e346450",
+      "title": "Once Upon a Globe",
+      "description": "Cozy 3D adventure game about the fear of change, currently in development. After wishing that nothing would ever change, you wake up in a ruined village surrounded by snow globes, each with a storybook world inside.\n- Eight snow globe worlds to explore and fight through, each with its own levels, creatures and look.\n- A village to restore together with the people you meet, who have their own homes, daily routines and stories.\n- Eight jobs to level up, from farming, fishing and cooking to woodworking, music and archeology.\n- Custom toon shaders for the characters, grass, water and glass, and a full character creator.",
+      "images": [
+        "./uploads/once_upon_a_globe_1.jpg",
+        "./uploads/once_upon_a_globe_2.jpg",
+        "./uploads/once_upon_a_globe_3.jpg",
+        "./uploads/once_upon_a_globe_4.jpg",
+        "./uploads/once_upon_a_globe_5.jpg",
+        "./uploads/once_upon_a_globe_6.jpg",
+        "./uploads/once_upon_a_globe_7.jpg",
+        "./uploads/once_upon_a_globe_8.jpg",
+        "./uploads/once_upon_a_globe_9.jpg",
+        "./uploads/once_upon_a_globe_10.jpg",
+        "./uploads/once_upon_a_globe_11.jpg"
+      ],
+      "tags": [
+        "Godot",
+        "gdscript",
+        "Shaders",
+        "Python",
+        "Blender"
+      ]
+    },
+    {
+      "id": "6191fbfe-d31d-4e88-a50b-a880130d6a1c",
+      "title": "Cosmic Cleanup Crew",
+      "description": "Top-down 3D space game about cleaning up the galaxy, solo or in online co-op, currently in development. You start in a small salvage ship, vacuum up debris, mine asteroids and haul everything back to the station to pay for better gear and bigger ships.\n- Seven main sectors and eleven sub sectors to clean, with a story about waking two monoliths and an ancient gate.\n- Seven ships to build, with upgradable systems, custom paint and modules such as salvage drones, mining lasers, rockets and tow tethers.\n- Pirates to outrun, distract with flares or fight off, plus salvage, rescue and containment contracts.\n- Online co-op for up to four players through Steam.\n- Custom shaders for the ships, portals and space backdrops, and thousands of pieces of debris on screen at once.",
+      "images": [
+        "./uploads/cosmic_cleanup_crew_1.jpg",
+        "./uploads/cosmic_cleanup_crew_2.jpg",
+        "./uploads/cosmic_cleanup_crew_3.jpg",
+        "./uploads/cosmic_cleanup_crew_4.jpg",
+        "./uploads/cosmic_cleanup_crew_5.jpg",
+        "./uploads/cosmic_cleanup_crew_6.jpg",
+        "./uploads/cosmic_cleanup_crew_7.jpg",
+        "./uploads/cosmic_cleanup_crew_8.jpg",
+        "./uploads/cosmic_cleanup_crew_9.jpg",
+        "./uploads/cosmic_cleanup_crew_10.jpg",
+        "./uploads/cosmic_cleanup_crew_11.jpg"
+      ],
+      "tags": [
+        "Godot",
+        "gdscript",
+        "Shaders",
+        "Python",
+        "Blender",
+        "Steam"
+      ]
+    },
+    {
       "id": "1",
       "title": "Adventurelands",
       "description": "Mobile pixel-art RPG with reaction-time based combat, inventory management and dynamically scaling procedurally generated levels.",
