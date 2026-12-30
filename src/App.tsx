@@ -287,7 +287,7 @@ export default function App() {
     <div className="min-h-screen font-sans transition-colors duration-200 bg-[#F5F5F3] text-[#1A1A1A] dark:bg-[#1A1A1A] dark:text-[#F5F5F3]">
       {/* Navigation / Toolbar - Hidden when printing */}
       <nav className="sticky top-0 z-50 bg-[#F5F5F3] dark:bg-[#1A1A1A] border-b border-[#1A1A1A] dark:border-[#F5F5F3] print:hidden">
-        <div className="max-w-5xl mx-auto px-6 h-10 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-6 h-10 flex items-center justify-between">
           <div className="flex items-center gap-4">
           </div>
 

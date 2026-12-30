@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { PortfolioData } from '../types';
-import { X, Maximize2 } from 'lucide-react';
+import { X, Maximize2, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import Markdown from 'react-markdown';
 
@@ -41,68 +41,148 @@ function ScrambleText({ text, className = "" }: { text: string; className?: stri
     return () => clearInterval(interval);
   }, [text]);
 
-  return <span className={className}>{displayText}</span>;
+  // The real text holds the space, so lines don't jump around while the letters scramble
+  return (
+    <span className={`relative block ${className}`}>
+      <span className="opacity-0">{text}</span>
+      <span aria-hidden="true" className="absolute inset-0">{displayText}</span>
+    </span>
+  );
 }
 
-function LazyMedia({ src, alt, onClick, index }: { src: string; alt: string; onClick: () => void; index: number }) {
-  const [isLoaded, setIsLoaded] = useState(false);
-  const isVideo = src.startsWith('data:video/') || Boolean(src.match(/\.(mp4|webm|ogg|mov)$/i));
+function isVideo(src: string) {
+  return src.startsWith('data:video/') || /\.(mp4|webm|ogg|mov)$/i.test(src);
+}
+
+const FRAME = 'group relative overflow-hidden border border-[#1A1A1A] dark:border-[#F5F5F3] bg-[#E0E0DE] dark:bg-[#2A2A2A] cursor-pointer';
+
+// Marathon HUD Reticles / Targeting Overlay
+function HudOverlay({ label }: { label: string }) {
+  return (
+    <div className="absolute inset-0 z-10 pointer-events-none select-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity bg-black/50 flex flex-col items-center justify-center p-2 text-center space-y-1">
+      {['top-1.5 left-1.5', 'top-1.5 right-1.5', 'bottom-1.5 left-1.5', 'bottom-1.5 right-1.5'].map(corner => (
+        <span key={corner} className={`absolute ${corner} text-[10px] font-mono leading-none font-bold text-[#D8FF00]`}>+</span>
+      ))}
+      <Maximize2 className="w-5 h-5 text-white drop-shadow-md" />
+      <span className="text-[8px] font-mono uppercase tracking-[2px] text-[#D8FF00] font-bold">{label}</span>
+    </div>
+  );
+}
+
+function PlayBadge({ small = false }: { small?: boolean }) {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <span className={`flex items-center justify-center bg-black/60 text-white ${small ? 'w-6 h-6' : 'w-14 h-14'}`}>
+        <Play className={small ? 'w-3 h-3' : 'w-6 h-6'} fill="currentColor" />
+      </span>
+    </span>
+  );
+}
+
+function Media({ src, alt, className }: { src: string; alt: string; className: string }) {
+  return isVideo(src) ? (
+    <video src={src} muted playsInline preload="metadata" aria-label={alt} className={className} />
+  ) : (
+    <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" className={className} />
+  );
+}
+
+// Every project gets the same gallery: one 16:9 stage with a strip of equal thumbnails.
+// Phone screenshots would be tiny in there, so those stand side by side instead.
+function Gallery({ title, media, onOpen }: { title: string; media: string[]; onOpen: (item: MediaItem) => void }) {
+  const [active, setActive] = useState(0);
+  const [isPhone, setIsPhone] = useState(false);
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  const firstImage = media.find(src => !isVideo(src));
+  useEffect(() => {
+    setIsPhone(false);
+    if (!firstImage) return;
+    const probe = new Image();
+    probe.onload = () => setIsPhone(probe.naturalHeight > probe.naturalWidth * 1.5);
+    probe.src = firstImage;
+    return () => { probe.onload = null; };
+  }, [firstImage]);
+
+  const index = Math.min(active, media.length - 1);
+
+  // Keep the active thumbnail in view without scrolling the page itself
+  useEffect(() => {
+    const strip = stripRef.current;
+    const thumb = strip?.children[index] as HTMLElement | undefined;
+    if (!strip || !thumb) return;
+    strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2, behavior: 'smooth' });
+  }, [index]);
+
+  const altFor = (i: number) => `${title} media ${i + 1}`;
+  const open = (i: number) => onOpen({ src: media[i], alt: altFor(i) });
+
+  if (isPhone) {
+    return (
+      <div
+        className="grid grid-flow-col auto-cols-[42%] sm:auto-cols-fr gap-3 overflow-x-auto snap-x"
+      >
+        {media.map((src, i) => (
+          <button key={src} type="button" onClick={() => open(i)} aria-label={`Enlarge ${altFor(i)}`} className={`${FRAME} aspect-[9/20] snap-start`}>
+            <Media src={src} alt={altFor(i)} className="absolute inset-0 w-full h-full object-cover" />
+            {isVideo(src) && <PlayBadge />}
+            <HudOverlay label={`[MEDIA_${i + 1}]`} />
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  const src = media[index];
+  const step = (by: number) => setActive((index + by + media.length) % media.length);
+  const arrow = 'absolute top-1/2 -translate-y-1/2 z-20 w-9 h-9 flex items-center justify-center bg-black/60 hover:bg-black text-white hover:text-[#D8FF00] transition-colors cursor-pointer';
 
   return (
-    <div 
-      onClick={onClick}
-      className={`group relative border border-[#1A1A1A] dark:border-[#F5F5F3] break-inside-avoid mb-4 overflow-hidden cursor-pointer transition-colors ${
-        isLoaded ? 'bg-transparent' : 'bg-[#E0E0DE] dark:bg-[#2A2A2A] min-h-[120px]'
-      }`}
-    >
-      {!isLoaded && (
-        <div className="absolute inset-0 bg-[#E0E0DE] dark:bg-[#2A2A2A] animate-pulse flex items-center justify-center text-[9px] font-mono uppercase tracking-[1px] opacity-40 min-h-[120px]">
-          Loading...
+    <div className="space-y-3">
+      <div className="relative">
+        <button type="button" onClick={() => open(index)} aria-label={`Enlarge ${altFor(index)}`} className={`${FRAME} block w-full aspect-video`}>
+          {!isVideo(src) && (
+            <img src={src} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-50" />
+          )}
+          <Media key={src} src={src} alt={altFor(index)} className="absolute inset-0 w-full h-full object-contain" />
+          {isVideo(src) && <PlayBadge />}
+          <HudOverlay label={`[SCAN_LOCK // MEDIA_${index + 1}]`} />
+        </button>
+        {media.length > 1 && (
+          <>
+            <button type="button" onClick={() => step(-1)} aria-label={`Previous ${title} media`} className={`${arrow} left-0`}>
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button type="button" onClick={() => step(1)} aria-label={`Next ${title} media`} className={`${arrow} right-0`}>
+              <ChevronRight className="w-5 h-5" />
+            </button>
+            <span className="absolute bottom-0 right-0 z-20 px-2 py-1 bg-black/60 text-white text-[10px] font-mono tracking-[1px] pointer-events-none">
+              {String(index + 1).padStart(2, '0')} / {String(media.length).padStart(2, '0')}
+            </span>
+          </>
+        )}
+      </div>
+
+      {media.length > 1 && (
+        <div ref={stripRef} className="media-strip relative grid grid-flow-col auto-cols-[calc((100%-2.25rem)/4)] sm:auto-cols-[calc((100%-3.75rem)/6)] gap-3 overflow-x-auto pb-2">
+          {media.map((thumb, i) => (
+            <button
+              key={thumb}
+              type="button"
+              onClick={() => setActive(i)}
+              aria-label={`Show ${altFor(i)}`}
+              aria-current={i === index}
+              className={`relative aspect-video overflow-hidden border cursor-pointer transition-opacity bg-[#E0E0DE] dark:bg-[#2A2A2A] ${
+                i === index
+                  ? 'border-lime-600 dark:border-[#D8FF00]'
+                  : 'border-[#1A1A1A] dark:border-[#F5F5F3] opacity-50 hover:opacity-100'
+              }`}
+            >
+              <Media src={thumb} alt="" className="absolute inset-0 w-full h-full object-cover" />
+              {isVideo(thumb) && <PlayBadge small />}
+            </button>
+          ))}
         </div>
-      )}
-      
-      {/* Marathon HUD Reticles / Corner Brackets */}
-      <div className="absolute top-1.5 left-1.5 text-[10px] font-mono leading-none opacity-0 group-hover:opacity-100 transition-opacity z-20 text-lime-600 dark:text-[#D8FF00] font-bold pointer-events-none select-none">
-        +
-      </div>
-      <div className="absolute top-1.5 right-1.5 text-[10px] font-mono leading-none opacity-0 group-hover:opacity-100 transition-opacity z-20 text-lime-600 dark:text-[#D8FF00] font-bold pointer-events-none select-none">
-        +
-      </div>
-      <div className="absolute bottom-1.5 left-1.5 text-[10px] font-mono leading-none opacity-0 group-hover:opacity-100 transition-opacity z-20 text-lime-600 dark:text-[#D8FF00] font-bold pointer-events-none select-none">
-        +
-      </div>
-      <div className="absolute bottom-1.5 right-1.5 text-[10px] font-mono leading-none opacity-0 group-hover:opacity-100 transition-opacity z-20 text-lime-600 dark:text-[#D8FF00] font-bold pointer-events-none select-none">
-        +
-      </div>
-
-      {/* Marathon Zoom / Targeting HUD Overlay */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity z-10 flex flex-col items-center justify-center pointer-events-none p-2 text-center space-y-1">
-        <Maximize2 className="w-5 h-5 text-white drop-shadow-md" />
-        <span className="text-[8px] font-mono uppercase tracking-[2px] text-lime-400 dark:text-[#D8FF00] font-bold">
-          [SCAN_LOCK // MEDIA_{index + 1}]
-        </span>
-      </div>
-
-      {isVideo ? (
-        <video 
-          src={src} 
-          controls={false}
-          muted 
-          playsInline
-          preload="metadata"
-          onLoadedData={() => setIsLoaded(true)}
-          className={`w-full h-auto block object-cover transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
-        />
-      ) : (
-        <img 
-          src={src} 
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          onLoad={() => setIsLoaded(true)}
-          className={`w-full h-auto block object-cover transition-opacity duration-300 group-hover:scale-105 transition-transform duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
-          referrerPolicy="no-referrer"
-        />
       )}
     </div>
   );
@@ -123,7 +203,7 @@ export default function Portfolio({ data }: PortfolioProps) {
   }, []);
 
   return (
-    <div className="max-w-5xl mx-auto px-6 pt-6 md:pt-12 pb-16 md:pb-24 print:py-0">
+    <div className="max-w-7xl mx-auto px-6 pt-6 md:pt-12 pb-16 md:pb-24 print:py-0">
       {/* Subtle Telemetry Indicator */}
       <div className="flex items-center justify-between gap-2 text-[9px] font-mono opacity-50 tracking-[1.5px] uppercase mb-8 print:hidden">
         <div className="flex items-center gap-2">
@@ -196,18 +276,18 @@ export default function Portfolio({ data }: PortfolioProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className="break-inside-avoid print:mb-8 space-y-5"
+              className="break-inside-avoid print:mb-8 grid grid-cols-1 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr] gap-x-10 xl:gap-x-14 gap-y-5"
             >
-              <div className="space-y-5">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-3xl md:text-4xl uppercase font-bold tracking-tight">
+              <div className="space-y-4 min-w-0">
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="min-w-0 text-3xl xl:text-4xl uppercase font-bold tracking-tight">
                     <ScrambleText text={project.title} />
                   </h3>
                   <div className="hidden md:block text-[32px] font-light leading-none opacity-20">
                     {(index + 1).toString().padStart(2, '0')}
                   </div>
                 </div>
-                
+
                 <div className="flex flex-wrap gap-2">
                   {project.tags.map(tag => (
                     <span 
@@ -218,24 +298,17 @@ export default function Portfolio({ data }: PortfolioProps) {
                     </span>
                   ))}
                 </div>
-                
-                <div className="text-lg leading-[1.5] font-serif italic opacity-90 max-w-3xl prose dark:prose-invert">
-                  <Markdown>{project.description}</Markdown>
-                </div>
+              </div>
 
-                {project.images.length > 0 && (
-                  <div className="columns-2 sm:columns-3 md:columns-4 gap-4 pt-4 print:hidden">
-                    {project.images.map((mediaUrl, i) => (
-                      <LazyMedia 
-                        key={i} 
-                        index={i}
-                        src={mediaUrl} 
-                        alt={`${project.title} media ${i + 1}`} 
-                        onClick={() => setActiveMedia({ src: mediaUrl, alt: `${project.title} media ${i + 1}` })}
-                      />
-                    ))}
-                  </div>
-                )}
+              {/* Beside the text on wide screens, between title and text on narrow ones */}
+              {project.images.length > 0 && (
+                <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 print:hidden">
+                  <Gallery title={project.title} media={project.images} onOpen={setActiveMedia} />
+                </div>
+              )}
+
+              <div className="min-w-0 max-w-3xl text-base leading-[1.6] font-serif italic opacity-90 prose dark:prose-invert">
+                <Markdown>{project.description}</Markdown>
               </div>
             </motion.article>
           ))}
