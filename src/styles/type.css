@@ -18,8 +18,17 @@
   font-display: swap;
 }
 
+/* Stands in while the headline font loads, scaled to about the same width so
+   nothing overflows or jumps. */
+@font-face {
+  font-family: 'Headline Fallback';
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold'),
+    local('Noto Serif Bold'), local('NotoSerif-Bold');
+  size-adjust: 80%;
+}
+
 :root {
-  --serif: 'Roboto Serif Display', 'Rockwell Condensed', Georgia, serif;
+  --serif: 'Roboto Serif Display', 'Headline Fallback', Georgia, serif;
   --sans: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
 
   /* Three sizes for reading. Headlines are sized where they are used. */
